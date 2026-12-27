@@ -21,6 +21,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential git zip unzip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 cmake libffi-dev libssl-dev
           pip install "Cython==0.29.36" buildozer
+          sed -i "s/startswith('build-tools;'):/startswith('build-tools;') or 'rc' in line:/" $(python -c "import buildozer,os;print(os.path.dirname(buildozer.__file__))")/targets/android.py
       - name: Build
         run: |
           unzip CART3R-APK-BUILDER-V2.zip
