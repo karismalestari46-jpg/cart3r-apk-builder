@@ -1,0 +1,61 @@
+name: CART3R Cloud APK Builder
+on:
+  workflow_dispatch:
+    inputs:
+      build_target:
+        required: true
+        type: choice
+        options: [html, python]
+      project_path:
+        required: true
+        default: "projects/demo"
+        type: string
+permissions:
+  contents: read
+jobs:
+  build-html:
+    if: inputs.build_target == 'html'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: for z in *.zip; do unzip -oq "$z" 'projects/*' || true; done
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle --no-daemon assembleDebug
+        working-directory: ${{ inputs.project_path }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cart3r-html-debug-apk
+          path: ${{ inputs.project_path }}/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+  build-python:
+    if: inputs.build_target == 'python'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: for z in *.zip; do unzip -oq "$z" 'projects/*' || true; done
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential git zip unzip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 cmake libffi-dev libssl-dev
+          pip install "Cython==0.29.36" buildozer
+      - run: buildozer -v android debug
+        working-directory: ${{ inputs.project_path }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cart3r-python-debug-apk
+          path: ${{ inputs.project_path }}/bin/*.apk
+          if-no-files-found: error
