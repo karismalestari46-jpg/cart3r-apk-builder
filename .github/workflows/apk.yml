@@ -28,9 +28,15 @@ jobs:
           cd CART3R-APK-BUILDER-V2
           sed -i 's/^requirements = .*/requirements = python3,kivy,requests,urllib3,charset-normalizer,idna,certifi,openssl/' buildozer.spec
           sed -i '/^\[app\]/a android.permissions = INTERNET' buildozer.spec
-          buildozer -v android debug
+          set -o pipefail
+       buildozer -v android debug 2>&1 | tee ../build.log
       - uses: actions/upload-artifact@v4
         with:
           name: cart3r-apk
           path: CART3R-APK-BUILDER-V2/bin/*.apk
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: log
+          path: build.log
