@@ -52,7 +52,6 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential git zip unzip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 cmake libffi-dev libssl-dev
           pip install "Cython==0.29.36" buildozer
-          sed -i "s/startswith('build-tools;'):/startswith('build-tools;') or 'rc' in line:/" $(python -c "import buildozer,os;print(os.path.dirname(buildozer.__file__))")/targets/android.py
       - run: buildozer -v android debug
         working-directory: ${{ inputs.project_path }}
       - uses: actions/upload-artifact@v4
